@@ -5,14 +5,18 @@ WIFIBT_MODULE_DIR="/usr/lib/modules"
 
 do_insmod()
 {
-	if ! lsmod | grep -wq "$1"; then
+	if ! grep -qx live "/sys/module/$1/initstate" 2>/dev/null; then
 		echo "Installing $1.ko ..."
 		KO_PATH=$(find $WIFIBT_MODULE_DIR -type f -name "$1.ko")
 		if [ "$1" = "rk960" ]; then
 			insmod "$KO_PATH" fw_no_sleep=1
 		else
 			insmod "$KO_PATH"
-		fi
+		fi || {
+			# Another loader may have inserted the same module in the meantime.
+			module_name=$(modinfo -F name "$KO_PATH") || return 1
+			grep -qx live "/sys/module/$module_name/initstate" 2>/dev/null || return 1
+		}
 		sleep "${2:-0}"
 	fi
 }
