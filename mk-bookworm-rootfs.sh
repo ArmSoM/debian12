@@ -151,6 +151,9 @@ fi
 
 # overlay folder
 sudo cp -rpf overlay/* $TARGET_ROOTFS_DIR/
+if [ "$SOC/$ARCH/$TARGET" = rk3528/arm64/xfce ]; then
+    sudo cp -R overlay-sige1-xfce/. "$TARGET_ROOTFS_DIR/"
+fi
 
 # Shared overlay menu; metadata is embedded in the kernel DTBO files.
 sudo install -D -m 0755 ../device/rockchip/common/tools/armsom-overlay \

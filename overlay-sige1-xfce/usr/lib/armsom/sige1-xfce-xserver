@@ -1,0 +1,7 @@
+#!/bin/sh
+# A single RK3528 rootfs can boot on several boards. Keep local Xorg overrides.
+if [ ! -e /etc/X11/xorg.conf ] &&
+    grep -Fzxq 'rockchip,rk3528-armsom-sige1' /proc/device-tree/compatible; then
+    set -- -config armsom-sige1-xfce.conf "$@"
+fi
+exec /usr/bin/X "$@"
