@@ -1,0 +1,7 @@
+#!/bin/sh
+# Let an administrator-provided xorg.conf take precedence.
+if [ ! -e /etc/X11/xorg.conf ] &&
+    grep -Fzxq 'rockchip,rk3528' /proc/device-tree/compatible; then
+    set -- -config armsom-rk3528-xfce.conf "$@"
+fi
+exec /usr/bin/X "$@"

@@ -152,7 +152,7 @@ fi
 # overlay folder
 sudo cp -rpf overlay/* $TARGET_ROOTFS_DIR/
 if [ "$SOC/$ARCH/$TARGET" = rk3528/arm64/xfce ]; then
-    sudo cp -R overlay-sige1-xfce/. "$TARGET_ROOTFS_DIR/"
+    sudo cp -R overlay-rk3528-utgard-450-xfce/. "$TARGET_ROOTFS_DIR/"
 fi
 
 # Shared overlay menu; metadata is embedded in the kernel DTBO files.
