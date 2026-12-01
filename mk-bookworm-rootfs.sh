@@ -151,6 +151,12 @@ fi
 
 # overlay folder
 sudo cp -rpf overlay/* $TARGET_ROOTFS_DIR/
+case "$TARGET" in
+    gnome|xfce|lxde)
+        policy=etc/wireplumber/bluetooth.lua.d/80-pulseaudio-bluetooth.lua
+        sudo install -D -m 0644 "overlay-desktop/$policy" "$TARGET_ROOTFS_DIR/$policy"
+        ;;
+esac
 if [ "$SOC/$ARCH/$TARGET" = rk3528/arm64/xfce ]; then
     sudo cp -R overlay-rk3528-utgard-450-xfce/. "$TARGET_ROOTFS_DIR/"
 fi
@@ -306,15 +312,9 @@ if [[ "$TARGET" == "gnome" || "$TARGET" == "xfce" || "$TARGET" == "lxde" ]]; the
     echo -e "\033[47;36m -------     ibus    -------- \033[0m"
     \${APT_INSTALL} ibus ibus-libpinyin
 
-    # echo -e "\033[47;36m -------   pipewire  -------- \033[0m"
-    # \${APT_INSTALL} pipewire pipewire-pulse pipewire-alsa libspa-0.2-bluetooth
-    # \${APT_INSTALL} /packages/pipewire/*.deb
-    # \${APT_INSTALL} /packages/wireplumber/*.deb
-    # find /usr/lib/systemd/ -name "wireplumber*.service" | xargs sed -i "/Environment/s/$/ DISPLAY=:0/"
-
-    # fix pipewire output control
-    \${APT_INSTALL} pulseaudio pulseaudio-utils pavucontrol
-    apt purge -f -y pipewire-pulse
+    # PulseAudio owns the desktop audio outputs and the BlueZ media endpoints.
+    \${APT_INSTALL} pulseaudio pulseaudio-module-bluetooth pulseaudio-utils pavucontrol || exit 1
+    apt purge -f -y pipewire-pulse || exit 1
 
     # echo -e "\033[47;36m ------ Install openbox ----- \033[0m"
     # \${APT_INSTALL} /packages/openbox/*.deb
