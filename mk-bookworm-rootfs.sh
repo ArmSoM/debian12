@@ -112,6 +112,12 @@ echo -e "\033[47;36m Building for $ARCH \033[0m"
 source ./camera-packages.sh
 select_camera_packages "$SOC" "$ARCH" "$TARGET" || exit 1
 
+overlay_debs=(packages/arm64/armsom/armsom-overlay_*_arm64.deb)
+if [[ ${#overlay_debs[@]} != 1 || ! -f ${overlay_debs[0]} ]]; then
+    echo 'Expected one packages/arm64/armsom/armsom-overlay_*_arm64.deb' >&2
+    exit 1
+fi
+
 if [ ! $VERSION ]; then
     VERSION="release"
 fi
@@ -130,6 +136,13 @@ sudo tar -xpf linaro-bookworm-$TARGET-$ARCH-alip-*.tar.gz
 # packages folder
 sudo mkdir -p $TARGET_ROOTFS_DIR/packages
 sudo cp -rpf packages/$ARCH/* $TARGET_ROOTFS_DIR/packages
+
+# Stage the shared menu separately from the desktop-only production test packages.
+if [[ $ARCH == arm64 ]]; then
+    sudo mv -- "$TARGET_ROOTFS_DIR/packages/armsom/${overlay_debs[0]##*/}" "$TARGET_ROOTFS_DIR/packages/armsom-overlay.deb"
+else
+    sudo install -m 0644 -- "${overlay_debs[0]}" "$TARGET_ROOTFS_DIR/packages/armsom-overlay.deb"
+fi
 
 #GPU/CAMERA packages folder
 install_packages
@@ -160,10 +173,6 @@ esac
 if [ "$SOC/$ARCH/$TARGET" = rk3528/arm64/xfce ]; then
     sudo cp -R overlay-rk3528-utgard-450-xfce/. "$TARGET_ROOTFS_DIR/"
 fi
-
-# Shared overlay menu; metadata is embedded in the kernel DTBO files.
-sudo install -D -m 0755 ../device/rockchip/common/tools/armsom-overlay \
-    "$TARGET_ROOTFS_DIR/usr/sbin/armsom-overlay"
 
 # overlay-firmware folder
 sudo cp -rpf overlay-firmware/* $TARGET_ROOTFS_DIR/
@@ -248,7 +257,10 @@ fi
 
 \${APT_INSTALL} /packages/install_packages/*.deb
 
-\${APT_INSTALL} python3 device-tree-compiler || exit 1
+apt-get install -y --no-remove /packages/armsom-overlay.deb || exit 1
+overlay_sum=\$(sha256sum /packages/armsom-overlay.deb) || exit 1
+mkdir -p /var/lib/armsom || exit 1
+printf '%s\n' "\${overlay_sum%% *}" > /var/lib/armsom/overlay-package.sha256 || exit 1
 # RK3528/Sige1 uses cfg80211 with the SYN43752 SDIO module.
 if [ "$SOC" = "rk3528" ]; then
     \${APT_INSTALL} wireless-regdb || exit 1
