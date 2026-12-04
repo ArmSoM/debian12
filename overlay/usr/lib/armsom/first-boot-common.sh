@@ -258,7 +258,7 @@ first_boot_install_debs()
     # Suppress the package's board-selection hook; this caller owns boot links.
     first_boot_mark /var/lib/armsom/kernel-install-backup "$backup" || return 1
     touch /boot/build-host || return 1
-    DEBIAN_FRONTEND=noninteractive SYSTEMD_OFFLINE=1 dpkg --install "$@" || rc=$?
+    DEBIAN_FRONTEND=noninteractive SYSTEMD_OFFLINE=1 dpkg --force-confold --install "$@" || rc=$?
     rm -f /boot/build-host || return 1
     for ((i=0; i<${#names[@]}; i++)); do
         [ "$(dpkg-query -W -f='${Status} ${Version}' "${names[i]}")" = "install ok installed ${versions[i]}" ] || rc=1
