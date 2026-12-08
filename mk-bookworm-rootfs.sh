@@ -213,6 +213,7 @@ apt-get -o APT::Update::Error-Mode=any update || exit 1
 apt-get upgrade -y
 
 export APT_INSTALL="apt-get install -fy --allow-downgrades"
+apt-get install -y alsa-utils alsa-ucm-conf || exit 1
 
 echo -e "\033[47;36m ---------- ArmSom -------- \033[0m"
 \${APT_INSTALL} dialog toilet u-boot-tools edid-decode logrotate
