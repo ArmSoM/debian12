@@ -10,6 +10,8 @@ fi
 
 echo Making rootfs!
 
+sudo bash ../device/rockchip/common/data/armsom-audio/install.sh "$TARGET_ROOTFS_DIR" overlay/usr/share/alsa/ucm2/ucm.conf
+
 if [ -e ${ROOTFSIMAGE} ]; then
 	rm -f ${ROOTFSIMAGE}
 fi
