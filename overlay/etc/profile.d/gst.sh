@@ -55,8 +55,8 @@ export GST_V4L2_PREFERRED_FOURCC=NV12:YU12:NV16:YUY2
 # Preferred formats for videoconvert
 export GST_VIDEO_CONVERT_PREFERRED_FORMAT=NV12:NV16:I420:YUY2
 
-# Using libv4l2 for V4L2
-export GST_V4L2_USE_LIBV4L2=1
+# Use native V4L2 by default. The libv4l-mplane shim cannot handle formats
+# with multiple memory planes, such as the ISP output format NV12M.
 
 # Default device for v4l2src
 export GST_V4L2SRC_DEFAULT_DEVICE=/dev/video-camera0
