@@ -294,6 +294,7 @@ elif [ "$TARGET" == "server" ]; then
     echo -e "\033[47;36m ------ Setup Video---------- \033[0m"
     \${APT_INSTALL} /packages/mpp/*
     \${APT_INSTALL} /packages/gst-rkmpp/*.deb
+    \${APT_INSTALL} v4l-utils || exit 1
 fi
 
 if [[ "$TARGET" == "gnome" ]]; then
