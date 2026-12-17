@@ -430,7 +430,13 @@ ln -snf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
 printf '%s\n' Asia/Shanghai > /etc/timezone
 
 if [ "${#camera_debs[@]}" -gt 0 ]; then
-    apt-get install -y --no-remove --no-install-recommends $(printf ' /packages/camera/%q' "${camera_debs[@]}") || exit 1
+    apt-get install -y --no-remove --no-install-recommends $(printf ' /packages/camera/%q' "${camera_debs[@]}") \
+        gstreamer1.0-tools /packages/mpp/librockchip-mpp1_*.deb \
+        /packages/gst-rkmpp/gstreamer1.0-rockchip1_*.deb || exit 1
+    # Check the plugin ABI without caching the build host's lack of an MPP encoder.
+    GST_PLUGIN_SYSTEM_PATH_1_0= GST_REGISTRY=/packages/camera-registry.bin \
+        gst-inspect-1.0 /usr/lib/aarch64-linux-gnu/gstreamer-1.0/libgstrockchipmpp.so \
+        > /packages/camera-mpp.log 2>&1 || { cat /packages/camera-mpp.log >&2; exit 1; }
 fi
 
 if [ -n "$camera_key" ]; then
