@@ -65,8 +65,8 @@ export GST_V4L2SRC_DEFAULT_DEVICE=/dev/video-camera0
 export GST_V4L2SRC_RK_DEVICES=_mainpath:_selfpath:_bypass:_scale
 
 # Max resolution for v4l2src
-# RK3576 IMX219 has 2464 active lines in the default full-resolution mode.
-if grep -aq 'rockchip,rk3576' /proc/device-tree/compatible 2>/dev/null &&
+# Full-resolution IMX219 capture needs 2464 lines on RK3576 and RK3588 boards.
+if grep -azEq '^rockchip,rk(3576|3588s?)$' /proc/device-tree/compatible 2>/dev/null &&
    grep -aq 'imx219 ' /sys/class/video4linux/v4l-subdev*/name 2>/dev/null; then
     export GST_V4L2SRC_MAX_RESOLUTION=3840x2464
 else
