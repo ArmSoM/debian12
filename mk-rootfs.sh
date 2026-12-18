@@ -10,9 +10,9 @@ elif [[ "$RELEASE" == "bookworm" || "$RELEASE" == "12" ]]; then
 	RELEASE='bookworm'
 else
     echo -e "\033[41;36m please input the os type: stretch, buster, bullseye or bookworm ...... \033[0m"
-	exit
+	exit 1
 fi
 
-echo "VERSION="$RK_ROOTFS_DEBUG "TARGET="$RK_ROOTFS_TARGET "SOC="$SOC "./mk-"$RELEASE"-rootfs.sh"
+echo "VERSION=$RK_ROOTFS_DEBUG TARGET=$RK_ROOTFS_TARGET SOC=$SOC ./mk-$RELEASE-rootfs.sh"
 
 ./mk-"$RELEASE"-rootfs.sh
