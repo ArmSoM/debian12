@@ -98,10 +98,7 @@ fi
 
 # overlay folder
 sudo cp -rpf overlay/* "$TARGET_ROOTFS_DIR/"
-if [[ "$TARGET" == "gnome" ]]; then
-    sudo install -D -m 0644 ../device/rockchip/common/data/armsom-gnome/90_armsom-power.gschema.override \
-        "$TARGET_ROOTFS_DIR/usr/share/glib-2.0/schemas/90_armsom-power.gschema.override"
-fi
+sudo bash "$ROOTFS_DATA/armsom-wallpaper/install.sh" "$TARGET_ROOTFS_DIR" "$TARGET"
 case "$TARGET" in
     gnome|xfce|lxde)
         policy=etc/wireplumber/bluetooth.lua.d/80-pulseaudio-bluetooth.lua

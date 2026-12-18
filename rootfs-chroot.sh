@@ -42,13 +42,13 @@ if [[ "$TARGET" == "gnome" ]]; then
     glib-compile-schemas /usr/share/glib-2.0/schemas || exit 1
 elif [[ "$TARGET" == "xfce" ]]; then
     install_packages mpv
-    #Desktop background picture
     if [[ -d /home/armsom/.config ]]; then
         chown -hR armsom:armsom /home/armsom/.config
     fi
-    ln -sf /usr/share/images/desktop-base/armsom-wallpaper.png /etc/alternatives/desktop-background
+    ln -sf /usr/share/backgrounds/armsom/landscape.png /etc/alternatives/desktop-background
 elif [[ "$TARGET" == "lxde" ]]; then
     install_packages mpv
+    ln -sf /usr/share/backgrounds/armsom/landscape.png /etc/alternatives/desktop-background
 elif [ "$TARGET" == "server" ]; then
     install_packages bluez bluez-tools
 fi
