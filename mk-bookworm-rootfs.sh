@@ -73,12 +73,6 @@ camera_debs=()
 source ./camera-packages.sh
 select_camera_packages "$SOC" "$ARCH" "$TARGET" || exit 1
 
-overlay_debs=(packages/arm64/armsom/armsom-overlay_*_arm64.deb)
-if [[ ${#overlay_debs[@]} != 1 || ! -f ${overlay_debs[0]} ]]; then
-    echo 'Expected one packages/arm64/armsom/armsom-overlay_*_arm64.deb' >&2
-    exit 1
-fi
-
 VERSION=${VERSION:-release}
 echo "Building $TARGET for $SOC ($VERSION)"
 case "$TARGET" in
@@ -88,13 +82,6 @@ esac
 rootfs_select_packages debian
 rootfs_extract linaro-bookworm-"$TARGET"-"$ARCH"-alip-*.tar.gz
 rootfs_stage_packages
-
-# Stage the shared menu separately from the desktop-only production test packages.
-if [[ $ARCH == arm64 ]]; then
-    sudo mv -- "$TARGET_ROOTFS_DIR/packages/armsom/${overlay_debs[0]##*/}" "$TARGET_ROOTFS_DIR/packages/armsom-overlay.deb"
-else
-    sudo install -m 0644 -- "${overlay_debs[0]}" "$TARGET_ROOTFS_DIR/packages/armsom-overlay.deb"
-fi
 
 # overlay folder
 sudo cp -rpf overlay/* "$TARGET_ROOTFS_DIR/"

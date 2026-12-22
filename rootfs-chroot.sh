@@ -56,10 +56,7 @@ fi
 install_packages /packages/install_packages/*.deb
 verify_debs /packages/install_packages/*.deb
 
-apt-get install -y --no-remove /packages/armsom-overlay.deb || exit 1
-overlay_sum=$(sha256sum /packages/armsom-overlay.deb) || exit 1
-mkdir -p /var/lib/armsom || exit 1
-printf '%s\n' "${overlay_sum%% *}" > /var/lib/armsom/overlay-package.sha256 || exit 1
+install_overlay_tool
 # RK3528/Sige1 uses cfg80211 with the SYN43752 SDIO module.
 if [ "$SOC" = "rk3528" ]; then
     install_packages wireless-regdb || exit 1
